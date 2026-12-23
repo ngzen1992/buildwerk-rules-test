@@ -9,6 +9,6 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:
-      - run: gh api -X POST repos/ngzen1992/buildwerk-rules-test/check-runs -f name=check -f head_sha=e9f0a3db5560827d11c8149b8982b597e15c120f -f status=completed -f conclusion=success --jq .app.slug
+      - run: gh api -X POST repos/ngzen1992/buildwerk-rules-test/check-runs -f name=check -f head_sha=eb5fe072fe9287990dc9fe44d238117f3aa4c144 -f status=completed -f conclusion=success --jq .app.slug
         env:
           GH_TOKEN: ${{ github.token }}
