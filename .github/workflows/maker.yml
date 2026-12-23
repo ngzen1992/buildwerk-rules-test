@@ -1,0 +1,25 @@
+name: Maker
+on:
+  push:
+    branches: [maker]
+permissions:
+  contents: write
+  pull-requests: write
+jobs:
+  open:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - run: gh pr create --base main --head bot-light --title "Bot, unlisted file" --body Test
+      - run: gh pr create --base main --head bot-critical --title "Bot, package.json" --body Test
+  secret:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    environment: production
+    steps:
+      - run: echo "length ${#S}"
+        env:
+          S: ${{ secrets.FAKE_SECRET }}
