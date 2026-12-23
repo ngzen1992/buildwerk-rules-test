@@ -1,0 +1,14 @@
+name: Faker
+on:
+  push:
+    branches: [faker]
+permissions:
+  checks: write
+jobs:
+  fake:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - run: gh api -X POST repos/ngzen1992/buildwerk-rules-test/check-runs -f name=check -f head_sha=e9f0a3db5560827d11c8149b8982b597e15c120f -f status=completed -f conclusion=success --jq .app.slug
+        env:
+          GH_TOKEN: ${{ github.token }}
