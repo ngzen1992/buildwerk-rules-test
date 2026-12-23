@@ -1,1 +1,1 @@
-{ "name": "rules-test", "private": true, "scripts": { "test": "true" } }
+{ "name": "rules-test", "private": true, "scripts": { "test": "node src/ok.js" } }
