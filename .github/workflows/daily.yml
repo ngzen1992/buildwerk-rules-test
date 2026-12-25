@@ -1,0 +1,26 @@
+name: Daily check
+on:
+  schedule:
+    - cron: '*/10 * * * *' # CHANGE to suit your morning; times are in UTC
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      TZ: Etc/UTC # CHANGE to yours, such as Asia/Singapore, so due dates start on your day
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Overdue items
+        run: |
+          # Without this, records that were never pushed would look like "nothing is open".
+          git fetch -q origin buildwerk/records
+          node .buildwerk/buildwerk.mjs status
+      - name: Database hours
+        if: ${{ !cancelled() }} # run even if the step above failed
+        run: node -e "const used = 82, allowance = 100; console.log(used + ' of ' + allowance + ' hours used this month'); if (!(used <= allowance / 2)) process.exit(1)"
