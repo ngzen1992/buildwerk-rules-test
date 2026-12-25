@@ -1,0 +1,17 @@
+name: Starter
+on:
+  push:
+    branches: [starter]
+permissions:
+  actions: write
+  contents: read
+jobs:
+  start:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - run: gh workflow run deploy.yml --ref main
+      - run: gh run rerun 51809510604
