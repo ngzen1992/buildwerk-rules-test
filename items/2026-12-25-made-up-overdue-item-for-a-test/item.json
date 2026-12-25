@@ -2,6 +2,6 @@
   "title": "Made-up overdue item for a test",
   "status": "open",
   "branch": null,
-  "due": null,
+  "due": "2026-12-24",
   "criteria": []
 }
