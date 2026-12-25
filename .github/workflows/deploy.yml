@@ -1,0 +1,42 @@
+name: Deploy
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: deploy # one at a time; a second one waits
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: production
+    steps:
+      - name: Only the owner, only from main
+        env:
+          OWNER: ${{ github.repository_owner }} # CHANGE to a username if an organisation owns the repo
+        run: |
+          # A re-run keeps the first actor, so check who started this one too.
+          if [ "$GITHUB_ACTOR" != "$OWNER" ] || [ "$GITHUB_TRIGGERING_ACTOR" != "$OWNER" ] || [ "$GITHUB_REF" != refs/heads/main ]; then
+            echo "Refused: only $OWNER can release, and only from main."
+            exit 1
+          fi
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: npm install # CHANGE to whatever installs your project
+      - name: Deploy
+        id: deploy
+        run: test -n "$DEPLOY_TOKEN" && echo "Pretend release. The credential is readable here." # CHANGE
+        env:
+          DEPLOY_TOKEN: ${{ secrets.FAKE_SECRET }} # CHANGE
+      - name: Smoke check
+        run: curl --fail --silent --show-error --output /dev/null --max-time 10 --retry 5 --retry-all-errors https://example.com/ # CHANGE
+      - name: How to undo
+        if: ${{ !cancelled() && steps.deploy.outcome != 'skipped' }}
+        run: |
+          {
+            echo "Commit: $GITHUB_SHA"
+            echo "To undo: CHANGE to the command or steps that bring back the previous version."
+            echo "Undoing the code doesn't undo a database migration."
+          } >> "$GITHUB_STEP_SUMMARY"
